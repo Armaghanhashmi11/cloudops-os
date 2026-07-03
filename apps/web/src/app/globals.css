@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The Signal Ledger — case-file design system for an incident investigation
+ * platform. Values are space-separated RGB triplets so Tailwind's
+ * <alpha-value> opacity syntax works (see tailwind.config.ts). Components
+ * must reference these tokens via Tailwind classes, never raw hex values.
+ *
+ * `line` (paper borders) and `graphline` (trace/chart strokes) are kept
+ * deliberately separate — graphline never draws a border, line never draws
+ * a signal.
+ */
+:root {
+  --color-canvas: 247 245 239; /* #F7F5EF */
+  --color-surface: 255 255 255; /* #FFFFFF */
+  --color-surface-warm: 251 250 247; /* #FBFAF7 */
+  --color-line: 221 216 204; /* #DDD8CC */
+  --color-graphline: 184 192 204; /* #B8C0CC */
+
+  --color-ink: 23 32 51; /* #172033 */
+  --color-ink-muted: 100 112 132; /* #647084 */
+
+  --color-blue: 36 87 214; /* #2457D6 — Signal Blue */
+  --color-blue-soft: 232 238 255; /* #E8EEFF */
+  --color-cyan: 27 154 170; /* #1B9AAA — Signal Cyan */
+  --color-cyan-soft: 229 247 248; /* #E5F7F8 */
+  --color-green: 22 138 91; /* #168A5B — Ops Green */
+  --color-green-soft: 231 245 238; /* #E7F5EE */
+  --color-amber: 199 119 0; /* #C77700 — Risk Amber */
+  --color-amber-soft: 255 242 216; /* #FFF2D8 */
+  --color-red: 214 69 69; /* #D64545 — Incident Red */
+  --color-red-soft: 252 232 232; /* #FCE8E8 */
+  --color-violet: 111 76 195; /* #6F4CC3 — AI Violet */
+  --color-violet-soft: 239 232 255; /* #EFE8FF */
+
+  --command-background: 16 21 34; /* #101522 */
+  --command-text: 231 236 243; /* #E7ECF3 */
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas font-sans text-base text-ink antialiased;
+  line-height: 1.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* The metadata voice: case numbers, exhibit tags, timestamps, labels. */
+.font-case {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  letter-spacing: 0.02em;
+}
+
+::selection {
+  background: rgb(var(--color-blue) / 0.16);
+}
+
+/* Visible, high-contrast focus rings on every interactive element. Never
+   remove focus-visible outlines — only restyle them. */
+:focus-visible {
+  outline: 2px solid rgb(var(--color-blue));
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Respect reduced-motion: disable non-essential animation/transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-graphline)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-graphline));
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* details/summary accordion marker */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Skip-to-content link: visually hidden until focused via keyboard */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}

@@ -1,0 +1,23 @@
+# Environment
+.env
+.env.local
+
+# Python
+apps/api/.venv/
+apps/api/__pycache__/
+apps/api/**/__pycache__/
+apps/api/*.db
+apps/api/.pytest_cache/
+
+# Node / Next.js
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code local tooling (machine-specific)
+.claude/
