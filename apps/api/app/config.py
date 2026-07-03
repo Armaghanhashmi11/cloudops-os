@@ -24,10 +24,27 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./cloudops.db"
 
+    # Populates one fully-worked example of the whole lifecycle (infrastructure
+    # plan, app deployment plan, investigation, remediation plan, audit trail)
+    # on first startup against an empty database. Off in tests so the suite
+    # stays hermetic; on by default everywhere else.
+    seed_demo_data: bool = True
+
     # Connector mode: "mock" (default, Phase 1) or "live" (future phases).
     aws_connector_mode: str = "mock"
-    kubernetes_connector_mode: str = "mock"
     monitoring_connector_mode: str = "mock"
+
+    # Kubernetes connector mode: "mock" (default) or "kubernetes_readonly" —
+    # the latter connects to a real cluster via the official kubernetes
+    # Python client, using get/list/watch operations only. See
+    # KUBERNETES_READONLY_SETUP.md for RBAC setup.
+    kubernetes_connector_mode: str = "mock"
+    # Path to a kubeconfig file. If unset, falls back to the KUBECONFIG env
+    # var the kubernetes client resolves itself, then ~/.kube/config.
+    kubeconfig: str | None = None
+    # Optional kubeconfig context override. If unset, the kubeconfig's
+    # current-context is used.
+    kubernetes_context: str | None = None
 
     # AI provider: "mock" (default, no API key required) or "openai".
     ai_provider: str = "mock"

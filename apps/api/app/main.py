@@ -18,6 +18,7 @@ from app.api.routes import (
     deployments,
     infrastructure,
     investigations,
+    kubernetes,
     remediation,
     terraform,
     users,
@@ -26,6 +27,7 @@ from app.config import get_settings
 from app.database import engine, init_db
 from app.models.connector import CloudConnector, ConnectorType
 from app.models.user import User, UserRole
+from app.services.demo_seed import seed_demo_lifecycle
 from app.services.deployment_intelligence import seed_deployment_history
 
 settings = get_settings()
@@ -78,6 +80,8 @@ async def lifespan(app: FastAPI):
         _seed_default_connectors(session, workspace.id)
         _seed_default_users(session)
         seed_deployment_history(session, workspace.id)
+        if settings.seed_demo_data:
+            await seed_demo_lifecycle(session, workspace.id)
     yield
 
 
@@ -105,6 +109,7 @@ app.include_router(terraform.router, prefix=settings.api_prefix)
 app.include_router(users.router, prefix=settings.api_prefix)
 app.include_router(infrastructure.router, prefix=settings.api_prefix)
 app.include_router(app_deployment.router, prefix=settings.api_prefix)
+app.include_router(kubernetes.router, prefix=settings.api_prefix)
 
 
 @app.get("/api/health")

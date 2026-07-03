@@ -10,6 +10,10 @@ import type {
   InfrastructurePlan,
   Investigation,
   InvestigationDetail,
+  KubernetesHealth,
+  KubernetesInventory,
+  KubernetesPodLogs,
+  KubernetesStatus,
   PlatformUser,
   RemediationPlan,
   RemediationPlanDetail,
@@ -197,4 +201,28 @@ export function decideAppDeploymentPlan(
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// --- Kubernetes read-only inspector -------------------------------------------------
+
+export function getKubernetesStatus(): Promise<KubernetesStatus> {
+  return request<KubernetesStatus>("/kubernetes/status");
+}
+
+export function getKubernetesInventory(): Promise<KubernetesInventory> {
+  return request<KubernetesInventory>("/kubernetes/inventory");
+}
+
+export function getKubernetesHealth(): Promise<KubernetesHealth> {
+  return request<KubernetesHealth>("/kubernetes/health");
+}
+
+export function getKubernetesPodLogs(
+  namespace: string,
+  podName: string,
+  tail = 200
+): Promise<KubernetesPodLogs> {
+  return request<KubernetesPodLogs>(
+    `/kubernetes/pods/${encodeURIComponent(namespace)}/${encodeURIComponent(podName)}/logs?tail=${tail}`
+  );
 }

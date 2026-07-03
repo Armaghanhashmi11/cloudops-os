@@ -6,8 +6,98 @@ import { decideInfrastructurePlan, generateInfrastructurePlan, listInfrastructur
 import type { CloudProviderId, InfrastructurePlan } from "@/types";
 import { ProviderSelector } from "@/components/ProviderSelector";
 import { InfrastructurePlanCard } from "@/components/InfrastructurePlanCard";
-import { Card, EmptyState, ErrorState, PrimaryButton } from "@/components/ui";
-import { HammerIcon, SpinnerIcon } from "@/components/icons";
+import { Card, EmptyState, ErrorState, PanelHeader, PrimaryButton, SafetyBanner } from "@/components/ui";
+import {
+  CheckCircleIcon,
+  FileCodeIcon,
+  HammerIcon,
+  LockIcon,
+  NetworkIcon,
+  SpinnerIcon,
+  TerminalIcon,
+} from "@/components/icons";
+
+// The mental model for this whole page, stated once, visually, before the
+// form: a prompt only ever produces a reviewable plan — never a resource.
+const BUILD_FLOW: {
+  title: string;
+  caption: string;
+  icon: React.ComponentType<{ className?: string }>;
+  tone: "blue" | "violet" | "cyan" | "green" | "ink";
+}[] = [
+  {
+    title: "Prompt",
+    caption: "Describe the environment in plain language — no forms.",
+    icon: TerminalIcon,
+    tone: "blue",
+  },
+  {
+    title: "Architecture Plan",
+    caption: "Resource breakdown, diagram, cost estimate, and risk level.",
+    icon: NetworkIcon,
+    tone: "violet",
+  },
+  {
+    title: "Console / IaC",
+    caption: "Console steps, Terraform, Kubernetes YAML, and CLI — generated only.",
+    icon: FileCodeIcon,
+    tone: "cyan",
+  },
+  {
+    title: "Approval",
+    caption: "planned_not_created → approved_not_created. Human sign-off required.",
+    icon: CheckCircleIcon,
+    tone: "green",
+  },
+  {
+    title: "Not Created Yet",
+    caption: "No apply step exists. Nothing is ever provisioned.",
+    icon: LockIcon,
+    tone: "ink",
+  },
+];
+
+const FLOW_TONE: Record<(typeof BUILD_FLOW)[number]["tone"], string> = {
+  blue: "border-blue bg-blue-soft text-blue",
+  violet: "border-violet bg-violet-soft text-violet",
+  cyan: "border-cyan bg-cyan-soft text-cyan",
+  green: "border-green bg-green-soft text-green",
+  ink: "border-line bg-surface-warm text-ink-muted",
+};
+
+function BuildFlowStrip() {
+  return (
+    <Card className="overflow-hidden">
+      <PanelHeader title="How Build Infrastructure works" />
+      <div className="relative p-5">
+        <span
+          className="absolute left-[calc(10%+4px)] right-[calc(10%+4px)] top-[38px] z-0 hidden h-px bg-line sm:block"
+          aria-hidden
+        />
+        <ol className="grid grid-cols-1 gap-6 sm:grid-cols-5 sm:gap-3">
+          {BUILD_FLOW.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <li key={step.title} className="flex flex-col items-center text-center">
+                <span
+                  className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${FLOW_TONE[step.tone]}`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <p className="font-case mt-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink">
+                  {index + 1}. {step.title}
+                </p>
+                <p className="mt-1 max-w-[13rem] text-[11px] leading-snug text-ink-muted sm:max-w-[9.5rem]">
+                  {step.caption}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </Card>
+  );
+}
 
 const EXAMPLE_PROMPTS = [
   "Create an AWS production environment in eu-central-1 with VPC, 2 public subnets, 2 private subnets, ALB, EC2 Auto Scaling group, RDS database, S3 bucket, CloudWatch monitoring, and EKS cluster.",
@@ -72,8 +162,8 @@ export default function BuildInfrastructurePage() {
           <p className="mt-1.5 text-sm leading-normal text-ink-muted">
             Describe the environment you need in plain language. The platform designs a provider-specific
             architecture plan, a diagram, console steps, and mock Terraform/YAML/CLI output — nothing is
-            provisioned until you approve, and even then it stays{" "}
-            <span className="font-case text-ink">planned_not_created</span>.
+            provisioned until you approve, and even then it only moves to{" "}
+            <span className="font-case text-ink">approved_not_created</span>.
           </p>
         </div>
         <Link
@@ -83,6 +173,16 @@ export default function BuildInfrastructurePage() {
           Lifecycle dashboard →
         </Link>
       </div>
+
+      <BuildFlowStrip />
+
+      <SafetyBanner>
+        <span className="font-medium">No real infrastructure is ever created here.</span> Every plan is
+        generated only — there is no Terraform apply, no kubectl apply, and no code path anywhere in this
+        build that can create, modify, or delete a real AWS, Azure, GCP, or Kubernetes resource. A plan
+        starts as <span className="font-case">planned_not_created</span> and, once approved, moves to{" "}
+        <span className="font-case">approved_not_created</span> — never further.
+      </SafetyBanner>
 
       <Card className="p-6">
         <form onSubmit={handleGenerate} className="space-y-4">

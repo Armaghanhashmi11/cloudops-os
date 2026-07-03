@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 # Use an isolated on-disk SQLite file for the test run so tests never touch
 # a developer's local cloudops.db.
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_cloudops.db")
+os.environ.setdefault("SEED_DEMO_DATA", "false")
 
 from app.database import engine  # noqa: E402
 from app.main import app  # noqa: E402

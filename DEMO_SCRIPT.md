@@ -15,8 +15,8 @@ cues here.
 
 | Audience | Lead with | Close with |
 |---|---|---|
-| **Recruiter** | "One build, full stack — backend API design, data modeling, frontend, and safety-critical systems thinking." | Offer to walk through the code, not just the UI. |
 | **DevOps/SRE hiring manager** | This maps to a real on-call workflow, not a toy demo. | Root cause via correlation, remediation with blast radius stated up front, audit trail that would hold up in a postmortem. |
+| **Recruiter** | "One build, full stack — backend API design, data modeling, frontend, and safety-critical systems thinking." | Offer to walk through the code, not just the UI. |
 | **Startup / investor** | Safety-first is the wedge, not a limitation. | The same pipeline extends to real provisioning behind the same approval gates — that's the next milestone, not a rebuild. |
 | **Cloud partner** | Every provider goes through the same plan → diagram → console steps → IaC → approval pipeline. | Adding a cloud is a connector and a template set, not a rewrite. |
 
@@ -24,20 +24,21 @@ cues here.
 
 ## Timing at a glance
 
-| Time | Stage |
+| Time | Section |
 |---|---|
-| 0:00–0:20 | Opening pitch |
-| 0:20–1:50 | 1. Build Infrastructure |
-| 1:50–2:35 | 2. Deploy Application |
-| 2:35–4:05 | 3. Monitor & Troubleshoot |
-| 4:05–5:05 | 4. Remediate |
-| 5:05–5:35 | 5. Audit |
-| 5:35–6:05 | Safety recap |
-| 6:05–6:30 | Closing pitch |
+| 0:00–0:20 | 1. Opening pitch |
+| 0:20–0:35 | 2–3. Click path + AWS prompt |
+| 0:35–2:20 | 4–8. Build Infrastructure (page, plan, console steps, Terraform, approval) |
+| 2:20–3:00 | 9. Deploy Application |
+| 3:00–4:15 | 10. Monitor & Troubleshoot |
+| 4:15–5:15 | 11. Remediation Plan |
+| 5:15–5:45 | 12. Audit Log |
+| 5:45–6:15 | 13. Safety explanation |
+| 6:15–6:40 | 14. Closing pitch |
 
 ---
 
-## Opening pitch (0:00–0:20)
+## 1. Opening pitch (0:00–0:20)
 
 > "CloudOps OS is a prompt-driven cloud operations platform. You describe the
 > infrastructure you need in plain language, and it carries that same environment
@@ -51,22 +52,41 @@ cues here.
 
 ---
 
-## 1. Build Infrastructure (0:20–1:50)
+## 2. Exact click path
 
-**Click path:** Open `http://localhost:3000` — it lands directly on **Build
-Infrastructure**, the home page. Provider selector already has **AWS** selected; region
-is already `eu-central-1`.
+`http://localhost:3000` → lands directly on **Build Infrastructure** (`/`, the home
+page) → **Deploy Application** (sidebar) → **Monitor & Troubleshoot** (sidebar) →
+generate a **remediation plan** from the investigation report → **Audit Log** (sidebar).
+No other setup, login, or configuration is needed — the app opens ready to demo.
 
-**Exact prompt** (click the first example chip, or type it live to show the field is
-genuinely free text):
+---
+
+## 3. Exact AWS infrastructure prompt
+
+Click the first example chip on the Build Infrastructure page, or type it live to show
+the field is genuinely free text:
 
 > Create an AWS production environment in eu-central-1 with VPC, 2 public subnets, 2
 > private subnets, ALB, EC2 Auto Scaling group, RDS database, S3 bucket, CloudWatch
 > monitoring, and EKS cluster.
 
-Click **Generate architecture plan**.
+Provider selector is already on **AWS**; region is already `eu-central-1`. Click
+**Generate architecture plan**.
 
-### What to say — the plan output
+---
+
+## 4. What to say on the Build Infrastructure page
+
+> "This is the front door of the product, not a settings screen buried three clicks in.
+> I pick a cloud provider — AWS, Azure, GCP, Kubernetes, or a local Kubernetes cluster —
+> set a region, and describe the environment in plain English. No forms, no dropdown
+> maze. I'll paste a realistic production request and generate a plan."
+
+---
+
+## 5. What to say on the Architecture Plan
+
+Click **Generate architecture plan**, then talk through the result:
 
 > "This isn't a wall of generated text — it's a structured plan. Network, compute, load
 > balancer, database, storage, Kubernetes, IAM and security, and monitoring are broken
@@ -77,7 +97,9 @@ Click **Generate architecture plan**.
 > path, Internet through the load balancer into the app tier and down to the database,
 > plus the Kubernetes chain, since this prompt asked for EKS."
 
-### What to say — Console Steps tab
+---
+
+## 6. What to say on the Console Steps tab
 
 > "This tab is for whoever has to actually build this by hand in the AWS Console. It's
 > not a generic checklist — it's the literal click path: open the VPC console, create the
@@ -86,7 +108,9 @@ Click **Generate architecture plan**.
 > CloudWatch, create the EKS cluster. Pick Azure or GCP instead and you get that
 > provider's equivalent console flow."
 
-### What to say — Terraform tab
+---
+
+## 7. What to say on the Terraform tab
 
 > "Same plan, generated as Terraform — there's also a Kubernetes YAML tab and a CLI
 > Commands tab, since this environment includes EKS. This is meant to be committed and
@@ -94,7 +118,9 @@ Click **Generate architecture plan**.
 > anywhere in this platform. Generating Terraform and running it are two separate steps,
 > on purpose."
 
-### What to say — approving the plan (`planned_not_created` → `approved_not_created`)
+---
+
+## 8. What to say on approval status `approved_not_created`
 
 > "Every plan is created with the status `planned_not_created` — designed, not built.
 > When I click Approve, it moves to `approved_not_created`. That's not just a friendly UI
@@ -108,13 +134,11 @@ created*.
 
 ---
 
-## 2. Deploy Application (1:50–2:35)
+## 9. What to say on the Deploy Application page
 
 **Click path:** Sidebar → **Deploy Application**. Target dropdown → select the plan you
 just approved. App name: `checkout-service`. Image: `checkout-service:1.4.0`. Click
 **Generate deployment plan**, then **Approve**.
-
-### What to say
 
 > "Once infrastructure is approved, the next stage is shipping an app onto it. I'll
 > target the environment I just built, name the service, and generate a plan. Watch the
@@ -125,12 +149,10 @@ just approved. App name: `checkout-service`. Image: `checkout-service:1.4.0`. Cl
 
 ---
 
-## 3. Monitor & Troubleshoot (2:35–4:05)
+## 10. What to say on the Monitor & Troubleshoot page
 
 **Click path:** Sidebar → **Monitor & Troubleshoot**. Click the example chip *"Why is my
 production API unhealthy?"* (or type it). Click **Investigate**.
-
-### What to say
 
 > "This is where the platform switches from planning to diagnosing. I'm asking a plain
 > question about production health — the same way an on-call engineer would ask it in
@@ -151,14 +173,12 @@ production API unhealthy?"* (or type it). Click **Investigate**.
 
 ---
 
-## 4. Remediate (4:05–5:05)
+## 11. What to say on the Remediation Plan page
 
 **Click path:** On the investigation page, click **Generate remediation plan**. On the
 plan page, click **Approve plan** (the demo user is already acting as the on-call lead,
 an approver role — no dropdown change needed). Click **Execute (simulated)** on one
 action.
-
-### What to say
 
 > "One click turns the report into a proposed remediation plan. Each action carries its
 > own risk level, blast radius, and rollback plan, and the exact command that would run
@@ -174,11 +194,9 @@ action.
 
 ---
 
-## 5. Audit (5:05–5:35)
+## 12. What to say on the Audit Log page
 
 **Click path:** Sidebar → **Audit Log**.
-
-### What to say
 
 > "Every single thing I just did — the infrastructure plan, its approval, the deployment
 > plan, the investigation, the remediation plan, its approval, the execution — is in one
@@ -188,7 +206,7 @@ action.
 
 ---
 
-## Safety recap (5:35–6:05)
+## 13. Safety explanation
 
 > "To be direct about what this is and isn't: this build never calls a real AWS, Azure,
 > GCP, or Kubernetes API to create or change anything. There's no `terraform apply`, no
@@ -199,7 +217,7 @@ action.
 
 ---
 
-## Closing pitch (6:05–6:30)
+## 14. Closing pitch
 
 > "That's the full lifecycle in under seven minutes — build, deploy, monitor, fix, and
 > audit, for one environment, driven by natural language, with safety and approval built

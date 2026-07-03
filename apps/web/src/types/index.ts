@@ -234,3 +234,121 @@ export interface AppDeploymentPlan {
   created_by: string;
   created_at: string;
 }
+
+// --- Kubernetes read-only inspector -------------------------------------------------
+
+export type KubernetesConnectorMode = "mock" | "kubernetes_readonly";
+
+export interface KubernetesErrorDetail {
+  reason: "kubeconfig_missing" | "context_invalid" | "unreachable" | "permission_denied" | "unknown";
+  message: string;
+}
+
+export interface KubernetesStatus {
+  mode: KubernetesConnectorMode;
+  connected: boolean;
+  context: string | null;
+  cluster_version: string | null;
+  error: KubernetesErrorDetail | null;
+}
+
+export interface KubernetesNamespace {
+  name: string;
+  status: string;
+  created_at: string | null;
+}
+
+export interface KubernetesNode {
+  name: string;
+  status: "Ready" | "NotReady";
+  kubelet_version: string | null;
+  cpu_allocatable: string | null;
+  memory_allocatable: string | null;
+  created_at: string | null;
+}
+
+export interface KubernetesPod {
+  name: string;
+  namespace: string;
+  phase: string;
+  ready: string;
+  restart_count: number;
+  node: string | null;
+  issue_reason: string | null;
+  issue_message: string | null;
+  created_at: string | null;
+}
+
+export interface KubernetesDeployment {
+  name: string;
+  namespace: string;
+  desired_replicas: number;
+  available_replicas: number;
+  ready_replicas: number;
+  unavailable_replicas: number;
+  created_at: string | null;
+}
+
+export interface KubernetesService {
+  name: string;
+  namespace: string;
+  type: string;
+  cluster_ip: string | null;
+  ports: string[];
+  created_at: string | null;
+}
+
+export interface KubernetesEvent {
+  namespace: string | null;
+  type: string | null;
+  reason: string | null;
+  message: string | null;
+  involved_object: string | null;
+  count: number;
+  last_seen: string | null;
+}
+
+export type KubernetesFindingSeverity = "critical" | "warning";
+
+export interface KubernetesHealthFinding {
+  severity: KubernetesFindingSeverity;
+  kind: string;
+  resource: string;
+  message: string;
+}
+
+export interface KubernetesHealth {
+  connected: boolean;
+  error: KubernetesErrorDetail | null;
+  unhealthy_pod_count: number;
+  restart_count_total: number;
+  findings: KubernetesHealthFinding[];
+}
+
+export interface KubernetesCounts {
+  namespace_count: number;
+  node_count: number;
+  pod_count: number;
+  unhealthy_pod_count: number;
+  restart_count_total: number;
+}
+
+export interface KubernetesInventory {
+  status: KubernetesStatus;
+  counts: KubernetesCounts;
+  namespaces: KubernetesNamespace[];
+  nodes: KubernetesNode[];
+  pods: KubernetesPod[];
+  deployments: KubernetesDeployment[];
+  services: KubernetesService[];
+  events: KubernetesEvent[];
+  health_findings: KubernetesHealthFinding[];
+}
+
+export interface KubernetesPodLogs {
+  namespace: string;
+  pod_name: string;
+  container: string | null;
+  tail_lines: number;
+  log: string;
+}

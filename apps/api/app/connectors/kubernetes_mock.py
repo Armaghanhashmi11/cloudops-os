@@ -1,8 +1,9 @@
 """Mock Kubernetes connector.
 
-Simulates read-only evidence that a real `kubernetes_client.py` connector
-would fetch (pods, deployments, events, logs) via the Kubernetes Python
-client and a read-only service account in later phases.
+Simulates read-only evidence that `kubernetes_client.py`'s
+`KubernetesReadOnlyConnector` fetches for real when
+KUBERNETES_CONNECTOR_MODE=kubernetes_readonly. This mock stays the default
+so investigations work without any cluster configured.
 """
 
 from datetime import datetime, timedelta, timezone

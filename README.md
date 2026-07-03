@@ -13,6 +13,10 @@ executed.
 > click-by-click walkthrough with talking points for recruiters, hiring managers,
 > investors, and cloud partners.
 
+> Connecting a real cluster? The Kubernetes page can optionally read a real cluster
+> **read-only** (`get`/`list`/`watch` only — no writes, no `kubectl apply`, ever). See
+> [`KUBERNETES_READONLY_SETUP.md`](KUBERNETES_READONLY_SETUP.md).
+
 ## The lifecycle
 
 The product is organized around one continuous lifecycle, and the navigation follows it
@@ -64,7 +68,7 @@ cd apps/api
 python -m pytest
 ```
 
-## Demo walkthrough
+## Demo flow
 
 This is the exact flow to run end to end — every step below is real, using the running
 app, not a script.
@@ -104,7 +108,7 @@ app, not a script.
     remediation plan, its approval, and the mock execution — appears in one
     chronologically numbered ledger.
 
-## Safety guarantees
+## Safety-first architecture
 
 These hold everywhere in the product, not just in the demo flow above:
 
@@ -116,6 +120,54 @@ These hold everywhere in the product, not just in the demo flow above:
   `proposed`, and approval itself requires the `approver` (or `admin`) role — enforced by
   the API, not just hidden in the UI.
 - **Every lifecycle step is audited.** Nothing above happens silently.
+- **Two dedicated backend tests guard this contract**: one asserts the API exposes no
+  `PUT`/`PATCH`/`DELETE` endpoint anywhere, and one asserts no route path contains
+  `apply`. Any future endpoint that violates either fails CI, not just review.
+
+## Current limitations
+
+Stated plainly, so nobody mistakes the current build for more than it is:
+
+- **Most connectors are mocked.** AWS, Azure, GCP, and monitoring evidence come from a
+  scenario library (`app/connectors/scenarios.py`), not live accounts — there is
+  nothing to authenticate against because nothing real is called. **Kubernetes is the
+  one exception**: set `KUBERNETES_CONNECTOR_MODE=kubernetes_readonly` to read a real
+  cluster (still strictly read-only) — see
+  [`KUBERNETES_READONLY_SETUP.md`](KUBERNETES_READONLY_SETUP.md). Mock stays the default.
+- **The AI layer is rule-based, not an LLM.** `app/ai/mock_provider.py` grounds every
+  report in stored evidence deterministically; no API key, network call, or model
+  inference is involved by default.
+- **Single-workspace, demo-style auth.** Roles (`viewer`/`engineer`/`approver`/`admin`)
+  are enforced server-side, but there's no multi-tenant account system or real
+  session-based login — the "Acting as" selector stands in for that.
+- **No persistence beyond local SQLite by default.** Postgres is wired up via
+  `docker-compose.yml` but isn't required or used unless you opt in.
+- **Kubernetes real mode has no live metrics, no pagination, and no multi-cluster
+  support** — see "What is not supported yet" in
+  [`KUBERNETES_READONLY_SETUP.md`](KUBERNETES_READONLY_SETUP.md) for the full list.
+
+## Next planned integrations
+
+**Done:** live, read-only Kubernetes connectivity — `app/connectors/kubernetes_client.py`
+is a real implementation (not a stub) gated by
+`KUBERNETES_CONNECTOR_MODE=kubernetes_readonly`. See
+[`KUBERNETES_READONLY_SETUP.md`](KUBERNETES_READONLY_SETUP.md).
+
+`app/connectors/aws_boto3.py` is still a stub implementation of the same `BaseConnector`
+interface the mock connectors use — the shape of the work is already in the repo, just
+not wired live. Planned, in rough order:
+
+1. **Live read-only AWS connector** — implement `aws_boto3.py` against real
+   CloudWatch/EC2/RDS APIs, gated by `AWS_CONNECTOR_MODE=live`, still strictly read-only
+   (same pattern the Kubernetes connector now follows).
+2. **Real LLM provider** — swap `app/ai/mock_provider.py` for `app/ai/openai_provider.py`
+   via `AI_PROVIDER=openai`, keeping the same evidence-grounded report contract.
+3. **A reviewable, human-gated `terraform apply` / `kubectl apply` path** — explicitly
+   not a config flag. This is a deliberate, separately-designed addition once the
+   read-only integrations above are trusted in production, not something toggled on by
+   accident.
+
+Everything else in this repo today is mock/read-only by design.
 
 ## Project structure
 
@@ -126,16 +178,20 @@ apps/
       models/     SQLModel tables — infrastructure, app_deployment, investigation,
                   evidence, report, correlation, remediation, deployment, terraform,
                   connector, user, audit_log, workspace
-      schemas/    Pydantic request/response schemas
+      schemas/    Pydantic request/response schemas (incl. kubernetes.py)
       connectors/ BaseConnector interface + mock AWS/Azure/GCP/Kubernetes/monitoring
-                  connectors (aws_boto3.py / kubernetes_client.py are stubs for a
-                  future live-connector phase)
+                  connectors. kubernetes_client.py is a real, read-only implementation
+                  (KUBERNETES_CONNECTOR_MODE=kubernetes_readonly); aws_boto3.py is
+                  still a stub for a future live-connector phase.
       services/   infrastructure_service, app_deployment_service, investigation_orchestrator,
                   correlation_engine, remediation_planner, execution_engine,
-                  deployment_intelligence, terraform_service, audit_logger
+                  deployment_intelligence, terraform_service, audit_logger,
+                  kubernetes_inspector (real cluster reads), kubernetes_mock_data,
+                  kubernetes_service (mock/real dispatch)
       safety/     policies.py (blocked-action registry), redaction.py (secret masking)
       api/routes/ infrastructure, app_deployment, investigations, remediation,
-                  deployments, terraform, connectors, audit_logs, users
+                  deployments, terraform, connectors, audit_logs, users, kubernetes
+                  (GET-only)
     tests/        pytest suite
   web/            Next.js + TypeScript + Tailwind frontend
     src/app/      Build Infrastructure (/), Deploy Application, Monitor & Troubleshoot,
@@ -146,18 +202,8 @@ apps/
 docs/             Original phase-by-phase planning pack
 docker-compose.yml
 .env.example
+KUBERNETES_READONLY_SETUP.md
 ```
-
-## Extending to real connectors (future work)
-
-`app/connectors/aws_boto3.py` and `app/connectors/kubernetes_client.py` are stub
-implementations of the same `BaseConnector` interface the mock connectors use. Implement
-them, set `AWS_CONNECTOR_MODE=live` / `KUBERNETES_CONNECTOR_MODE=live` in `.env`, and the
-rest of the platform needs no changes. Swapping the AI layer to a real LLM works the same
-way via `AI_PROVIDER=openai` and `app/ai/openai_provider.py`. Real infrastructure
-provisioning (an actual `terraform apply` / `kubectl apply` path) is a deliberate,
-reviewable future addition — not a config flag — precisely because it doesn't exist
-today.
 
 See `docs/PHASES.md` for the phase-by-phase history behind this build and
 `docs/SAFETY_RULES.md` for the full safety model.
